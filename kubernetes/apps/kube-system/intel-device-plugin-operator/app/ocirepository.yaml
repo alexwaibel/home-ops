@@ -10,5 +10,5 @@ spec:
     operation: copy
   url: oci://ghcr.io/intel/helm-charts/intel-device-plugins-operator
   ref:
-    tag: 0.37.1
-    digest: sha256:05627de4c164df42f32f4829d6f3003d64ab5492b16c73deadcf89fd05d04acf
+    tag: 0.37.2
+    digest: sha256:21c5b4c31db35952b32d17ea95f4656fb999a7327116185a0ad105252384b37d
