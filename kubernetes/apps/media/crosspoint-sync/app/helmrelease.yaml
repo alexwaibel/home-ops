@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/crosspoint-reader/crosspoint-sync
-              tag: main@sha256:4796306d2777b5e64bad99b2473ef13e9febb756b4f328be789a2bb449c2964c
+              tag: main@sha256:732db4807410d2d76ce2786a4ab0ac36b133d9b82b7417bd857a0bff0d87d3f9
             env:
               TZ: America/Los_Angeles
               PORT: &port 8080
