@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: esphome/esphome
-              tag: 2026.11.1@sha256:e6c7159fbad351a9dde371a3bde2577aeb3588fb3b1c68f8522a02f9a93cb20a
+              tag: 2026.11.3@sha256:db95cae8ee4a6a7dc26c3df34b9b3a5fa53d0ca6eebe63ce4b755fc1f65c9024
             env:
               ESPHOME_DASHBOARD_USE_PING: true
             envFrom:
