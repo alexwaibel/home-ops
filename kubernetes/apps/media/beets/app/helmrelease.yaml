@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/linuxserver/beets
-              tag: 2.14.1@sha256:83c8d4ca229bca37714dd67b6c8bf3adfa7dc1763fc0c97de51bb84162dbe8d7
+              tag: 2.15.0@sha256:2744bef471b92c01f9868dc7c3b9838933cccf137388ef82935f63c29e9b4f47
             command:
               - python3
             args:
