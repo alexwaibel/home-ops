@@ -10,6 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 1.21.3
-    digest: sha256:ffc5eb1170123bcf9deea103b183cc1de49e0f11516e6e5aebfb356ee600b014
+    tag: 1.21.5
+    digest: sha256:93bb3b1de10aaab9320bfdf69814aa49816ef769d36264e8867782dd8ecd7cec
   url: oci://ghcr.io/rook/rook-ceph
