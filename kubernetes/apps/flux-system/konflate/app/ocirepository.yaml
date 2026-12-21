@@ -10,6 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.7.0
-    digest: sha256:ec517ccfb3232cea9c85a21ad01af0e055b3e42ab1f12d723693b0123e36595a
+    tag: 0.7.3
+    digest: sha256:c585352058c55611fdb995d8b41c47ec8f8ab22b1adad4943d6a9409b3ee52ef
   url: oci://ghcr.io/home-operations/charts/konflate
