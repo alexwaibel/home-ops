@@ -36,5 +36,14 @@
       ],
       enabled: false,
     },
+    {
+      // Remove once a newer konflate renders chart bumps again. Likely cause:
+      // https://github.com/home-operations/flate/issues/1814
+      description: 'Hold konflate at 0.7.0 (0.7.3 fails to render some OCIRepository chart bumps)',
+      matchPackageNames: [
+        'ghcr.io/home-operations/charts/konflate',
+      ],
+      allowedVersions: '<=0.7.0',
+    },
   ],
 }
