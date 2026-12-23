@@ -5,6 +5,9 @@ metadata:
   name: "${SECRET_DOMAIN/./-}-production"
 spec:
   secretName: "${SECRET_DOMAIN/./-}-production-tls"
+  privateKey:
+    algorithm: ECDSA
+    size: 384
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
