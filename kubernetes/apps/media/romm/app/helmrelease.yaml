@@ -30,6 +30,7 @@ spec:
             env:
               TZ: America/Los_Angeles
               ROMM_BASE_URL: "https://{{ .Release.Name }}.${SECRET_DOMAIN}"
+              S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: "1" # emptyDir at /run is root-owned with mode 2777
               ROMM_PORT: &port 8080
               ROMM_SESSION_SECURE_COOKIE: "true"
               ROMM_DB_DRIVER: postgresql
