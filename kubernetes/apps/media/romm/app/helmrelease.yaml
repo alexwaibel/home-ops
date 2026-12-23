@@ -65,7 +65,7 @@ spec:
                     port: *port
                   periodSeconds: 10
                   timeoutSeconds: 5
-                  failureThreshold: 180 # Allow 30m for database migrations
+                  failureThreshold: 30
             securityContext:
               runAsNonRoot: true
               runAsUser: 568
