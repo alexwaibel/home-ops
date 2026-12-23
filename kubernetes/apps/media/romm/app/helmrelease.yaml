@@ -64,7 +64,7 @@ spec:
                     port: *port
                   periodSeconds: 10
                   timeoutSeconds: 5
-                  failureThreshold: 30
+                  failureThreshold: 180 # Allow 30m for database migrations
             securityContext:
               runAsNonRoot: true
               runAsUser: 568
@@ -118,6 +118,10 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /etc/nginx/conf.d
+      run:
+        type: emptyDir
+        globalMounts:
+          - path: /run
       tmp:
         type: emptyDir
         globalMounts:
