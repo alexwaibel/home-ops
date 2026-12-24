@@ -27,7 +27,7 @@ spec:
               TUNNEL_TRANSPORT_PROTOCOL: quic # or http2
             envFrom:
               - secretRef:
-                  name: cloudflare-tunnel-secret
+                  name: cloudflare-tunnel-credentials
             args: ["tunnel", "run"]
             probes:
               liveness: &probes
