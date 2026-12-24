@@ -46,6 +46,52 @@ url = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-wi
 url_api = "https://api.github.com/repos/FiloSottile/age/releases/assets/817765409"
 provenance = "github-attestations"
 
+[[tools."aqua:bitwarden/clients"]]
+version = "2026.10.1"
+backend = "aqua:bitwarden/clients"
+
+[tools."aqua:bitwarden/clients"."platforms.linux-arm64"]
+checksum = "sha256:79ecb3293fb259660961c949d3e32fdab8682b2bcff0f6764ce38a411ca1ac5d"
+checksum_source = "mise-versions"
+url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.10.1/bw-linux-arm64-2026.10.1.zip"
+url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/688476446"
+
+[tools."aqua:bitwarden/clients"."platforms.linux-arm64-musl"]
+checksum = "sha256:79ecb3293fb259660961c949d3e32fdab8682b2bcff0f6764ce38a411ca1ac5d"
+checksum_source = "mise-versions"
+url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.10.1/bw-linux-arm64-2026.10.1.zip"
+url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/688476446"
+
+[tools."aqua:bitwarden/clients"."platforms.linux-x64"]
+checksum = "sha256:eb09c3715291c21cf744819b873a255c1247b1b8b45bae138621a644ec7ad8f5"
+checksum_source = "mise-versions"
+url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.10.1/bw-linux-2026.10.1.zip"
+url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/688476344"
+
+[tools."aqua:bitwarden/clients"."platforms.linux-x64-musl"]
+checksum = "sha256:eb09c3715291c21cf744819b873a255c1247b1b8b45bae138621a644ec7ad8f5"
+checksum_source = "mise-versions"
+url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.10.1/bw-linux-2026.10.1.zip"
+url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/688476344"
+
+[tools."aqua:bitwarden/clients"."platforms.macos-arm64"]
+checksum = "sha256:4e595f9da80ef8b30abca808d0c78a1560d9589466d1bccd2b3e70f321fb12bf"
+checksum_source = "mise-versions"
+url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.10.1/bw-macos-arm64-2026.10.1.zip"
+url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/688476006"
+
+[tools."aqua:bitwarden/clients"."platforms.macos-x64"]
+checksum = "sha256:0f96f40975972dc0ec568e689d21cdb3cb8caa30ec9bb066a55bf254512fb3c7"
+checksum_source = "mise-versions"
+url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.10.1/bw-macos-2026.10.1.zip"
+url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/688475897"
+
+[tools."aqua:bitwarden/clients"."platforms.windows-x64"]
+checksum = "sha256:5043129ffbad5fa494b387ccd5e14e19ec9411b3dfc7f75c276aadc9f070e7f1"
+checksum_source = "mise-versions"
+url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.10.1/bw-windows-2026.10.1.zip"
+url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/688475674"
+
 [[tools."aqua:cilium/cilium-cli"]]
 version = "0.20.3"
 backend = "aqua:cilium/cilium-cli"

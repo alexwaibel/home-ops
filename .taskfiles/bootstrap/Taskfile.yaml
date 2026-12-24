@@ -2,6 +2,13 @@
 version: "3"
 
 tasks:
+  bitwarden:
+    desc: Stage the ESO read-only token from your personal Bitwarden vault
+    cmd: bash {{.SCRIPTS_DIR}}/bootstrap-bitwarden.sh
+    preconditions:
+      - test -f {{.KUBECONFIG}}
+      - which bw jq kubectl
+
   talos:
     desc: Bootstrap the Talos cluster
     dir: "{{.TALOS_DIR}}"
@@ -13,11 +20,8 @@ tasks:
       CONTROL_PLANE_IP:
         sh: yq -e '[.nodes[] | select(.role == "control-plane")][0].ip' {{.TALOS_DIR}}/topf.yaml
     preconditions:
-      - test -f {{.ROOT_DIR}}/.sops.yaml
-      - test -f {{.SOPS_AGE_KEY_FILE}}
       - test -f {{.TALOS_DIR}}/topf.yaml
-      - test -f {{.TALOS_DIR}}/talsecret.sops.yaml
-      - which topf talosctl sops yq
+      - which topf talosctl yq
 
   apps:
     desc: Bootstrap apps into the Talos cluster

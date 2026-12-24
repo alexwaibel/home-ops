@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+export -n BW_SESSION
 
 source "$(dirname "${0}")/lib/common.sh"
 
@@ -134,12 +135,15 @@ function sync_helm_releases() {
 }
 
 function main() {
+    : "${BW_SESSION:?Unlock the Bitwarden vault and export BW_SESSION}"
     check_env KUBECONFIG TALOSCONFIG
-    check_cli helmfile kubectl kustomize sops yq
+    check_cli bw helmfile jq kubectl kustomize sops yq
 
     # Apply resources and Helm releases
     wait_for_nodes
     apply_namespaces
+    BW_SESSION="$BW_SESSION" bash "${ROOT_DIR}/scripts/bootstrap-bitwarden.sh"
+    unset BW_SESSION
     apply_sops_secrets
     apply_crds
     sync_helm_releases
