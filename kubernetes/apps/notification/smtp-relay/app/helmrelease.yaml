@@ -26,7 +26,7 @@ spec:
               SMTP_RELAY_SERVER_PORT: 465
             envFrom:
               - secretRef:
-                  name: smtp-relay-secret
+                  name: smtp-relay-credentials
             probes:
               liveness:
                 enabled: true

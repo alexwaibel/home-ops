@@ -5,6 +5,9 @@ metadata:
   name: &app smtp-relay
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: external-secrets-stores
+      namespace: external-secrets
   targetNamespace: notification
   commonMetadata:
     labels:
