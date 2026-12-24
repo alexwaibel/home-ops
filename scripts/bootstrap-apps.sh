@@ -24,7 +24,7 @@ function wait_for_nodes() {
     done
 }
 
-# Namespaces to be applied before the SOPS secrets are installed
+# Create namespaces before installing bootstrap Secrets.
 function apply_namespaces() {
     log debug "Applying namespaces"
 
@@ -50,43 +50,6 @@ function apply_namespaces() {
             log info "Namespace resource applied" "resource=${namespace}"
         else
             log error "Failed to apply namespace resource" "resource=${namespace}"
-        fi
-    done
-}
-
-# SOPS secrets to be applied before the helmfile charts are installed
-function apply_sops_secrets() {
-    log debug "Applying secrets"
-
-    local -r secrets=(
-        "${ROOT_DIR}/bootstrap/github-deploy-key.sops.yaml"
-        "${ROOT_DIR}/bootstrap/sops-age.sops.yaml"
-        "${ROOT_DIR}/kubernetes/components/sops/cluster-secrets.sops.yaml"
-    )
-
-    for secret in "${secrets[@]}"; do
-        if [ ! -f "${secret}" ]; then
-            log warn "File does not exist" "file=${secret}"
-            continue
-        fi
-
-        # Decrypt once, in memory; stderr stays visible for YubiKey PIN/touch prompts
-        local manifest
-        if ! manifest=$(sops decrypt "${secret}"); then
-            log error "Failed to decrypt secret" "file=${secret}"
-        fi
-
-        # Check if the secret resources are up-to-date
-        if printf "%s" "${manifest}" | kubectl --namespace flux-system diff --filename - &>/dev/null; then
-            log info "Secret resource is up-to-date" "resource=$(basename "${secret}" ".sops.yaml")"
-            continue
-        fi
-
-        # Apply secret resources
-        if printf "%s" "${manifest}" | kubectl --namespace flux-system apply --server-side --filename - &>/dev/null; then
-            log info "Secret resource applied successfully" "resource=$(basename "${secret}" ".sops.yaml")"
-        else
-            log error "Failed to apply secret resource" "resource=$(basename "${secret}" ".sops.yaml")"
         fi
     done
 }
@@ -142,9 +105,11 @@ function main() {
     # Apply resources and Helm releases
     wait_for_nodes
     apply_namespaces
+    BW_SESSION="$BW_SESSION" bash "${ROOT_DIR}/scripts/bootstrap-settings.sh"
     BW_SESSION="$BW_SESSION" bash "${ROOT_DIR}/scripts/bootstrap-bitwarden.sh"
     unset BW_SESSION
-    apply_sops_secrets
+    sops decrypt "${ROOT_DIR}/bootstrap/sops-age.sops.yaml" |
+        kubectl --namespace flux-system apply --server-side --filename - -o name
     apply_crds
     sync_helm_releases
 

@@ -5,7 +5,7 @@ kind: Kustomization
 namespace: system-upgrade
 
 components:
-  - ../../components/sops
+  - ../../components/cluster-settings
   - ../../components/alerts
 
 resources:
