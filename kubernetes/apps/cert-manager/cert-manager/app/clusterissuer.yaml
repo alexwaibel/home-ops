@@ -12,7 +12,7 @@ spec:
       - dns01:
           cloudflare:
             apiTokenSecretRef:
-              name: cert-manager-secret
+              name: cert-manager-credentials
               key: api-token
         selector:
           dnsZones: ["${SECRET_DOMAIN}"]
