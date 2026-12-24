@@ -34,6 +34,7 @@ metadata:
 spec:
   dependsOn:
     - name: authelia-database
+    - name: glauth
     - name: external-secrets-stores
       namespace: external-secrets
     - name: dragonfly-cluster
