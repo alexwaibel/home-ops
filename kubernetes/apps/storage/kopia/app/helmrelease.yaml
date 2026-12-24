@@ -20,12 +20,14 @@ spec:
               repository: ghcr.io/home-operations/kopia
               tag: 0.23.1@sha256:6025a14d5a673bc38de3efdf48711ee93f0130787798b677c85ca95d4eaa0f7a
             env:
+              KOPIA_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: kopia-config
+                    key: KOPIA_PASSWORD
               KOPIA_WEB_ENABLED: true
               KOPIA_WEB_PORT: &port 80
               TZ: America/Los_Angeles
-            envFrom:
-              - secretRef:
-                  name: kopia-secret
             args:
               - --refresh-interval=5m
               - --without-password
@@ -89,7 +91,7 @@ spec:
           - path: /config
       config-file:
         type: secret
-        name: kopia-repository-secret
+        name: kopia-config
         globalMounts:
           - path: /config/repository.config
             subPath: repository.config
