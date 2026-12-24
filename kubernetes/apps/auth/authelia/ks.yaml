@@ -5,6 +5,8 @@ metadata:
   name: authelia
 spec:
   dependsOn:
+    - name: external-secrets-stores
+      namespace: external-secrets
     - name: cloudnative-pg-cluster
       namespace: database
     - name: dragonfly-cluster
