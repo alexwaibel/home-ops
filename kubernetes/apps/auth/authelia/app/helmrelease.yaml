@@ -34,6 +34,8 @@ spec:
             envFrom:
               - secretRef:
                   name: authelia-secret
+              - secretRef:
+                  name: authelia-postgres
             probes:
               liveness: &probes
                 enabled: true
