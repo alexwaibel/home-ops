@@ -12,6 +12,10 @@ spec:
       kind: ExternalSecret
       name: cloudnative-pg-backup
       namespace: database
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: cloudnative-pg-backup-legacy
+      namespace: database
   interval: 1h
   path: ./kubernetes/apps/database/cloudnative-pg/app
   postBuild:
