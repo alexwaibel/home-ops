@@ -4,6 +4,9 @@ kind: Kustomization
 metadata:
   name: glauth
 spec:
+  dependsOn:
+    - name: external-secrets-stores
+      namespace: external-secrets
   interval: 1h
   path: ./kubernetes/apps/auth/glauth/app
   postBuild:
