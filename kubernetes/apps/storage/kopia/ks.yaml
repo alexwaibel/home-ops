@@ -4,6 +4,9 @@ kind: Kustomization
 metadata:
   name: &app kopia
 spec:
+  dependsOn:
+    - name: external-secrets-stores
+      namespace: external-secrets
   interval: 1h
   path: ./kubernetes/apps/storage/kopia/app
   postBuild:
