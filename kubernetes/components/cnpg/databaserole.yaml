@@ -1,0 +1,14 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: "${APP}"
+spec:
+  cluster:
+    name: "${CNPG_CLUSTER:-postgres16}"
+  name: "${CNPG_ROLE:-${APP}}"
+  login: true
+  password:
+    mode: secret
+    secret: "${APP}-postgres"
+  databaseRoleReclaimPolicy: retain
