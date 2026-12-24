@@ -2,6 +2,13 @@
 version: "3"
 
 tasks:
+  settings:
+    desc: Load private Flux substitution values from your personal Bitwarden vault
+    cmd: bash {{.SCRIPTS_DIR}}/bootstrap-settings.sh
+    preconditions:
+      - test -f {{.KUBECONFIG}}
+      - which bw jq kubectl
+
   bitwarden:
     desc: Stage the ESO read-only token from your personal Bitwarden vault
     cmd: bash {{.SCRIPTS_DIR}}/bootstrap-bitwarden.sh
