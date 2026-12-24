@@ -15,7 +15,6 @@ My cluster runs on [Talos Linux](https://www.talos.dev/) and is managed with [Fl
 - [reloader](https://github.com/stakater/Reloader): Automated rolling upgrades for pods when secrets and configmaps are changed
 - [renovate](https://github.com/renovatebot/renovate): Automated PRs for dependency upgrades including diffs using [konflate](https://github.com/home-operations/konflate)
 - [rook](https://rook.io/): Distributed block storage using Ceph for persistent storage
-- [sops](https://github.com/getsops/sops): Managed Kubernetes secrets which are encrypted and committed to Git
 - [spegel](https://github.com/spegel-org/spegel): Stateless cluster local OCI registry mirror
 - [volsync](https://github.com/backube/volsync): Backup and recovery of persistent volume claims to NAS and cloud storage
 
@@ -89,29 +88,30 @@ Once you have installed Talos on your nodes, there are a few stages to getting a
 > It might take a while for the cluster to be setup (10+ minutes is normal). During which time you will see a variety of error messages like: "couldn't get current server API group list," "error: no matching resources found", etc. 'Ready' will remain "False" as no CNI is deployed yet. **This is a normal.** If this step gets interrupted, e.g. by pressing <kbd>Ctrl</kbd> + <kbd>C</kbd>, you likely will need to [reset the cluster](#-reset) before trying again
 
 > [!NOTE]
-> Both bootstrap tasks decrypt SOPS files, so keep an enrolled YubiKey plugged in and be ready for PIN/touch prompts (see [SOPS keys](./sops.md))
+> Prepare the three [personal Bitwarden vault items](./bitwarden.md) and run `bw login` once on a new workstation. The Talos bundle must match the cluster you are recovering.
 
-1. Install talos
-
-    ```sh
-    task bootstrap:talos
-    ```
-
-2. Install cilium, coredns, spegel, flux and sync the cluster to the repository state:
+1. Bootstrap Talos, then install Cilium, CoreDNS, Spegel and Flux and sync the cluster to the repository state:
 
     ```sh
-    task bootstrap:apps
+    (
+      set -e
+      BW_SESSION="$(bw unlock --raw)"
+      export BW_SESSION
+      trap 'bw lock' EXIT
+      bw sync
+      task bootstrap:talos
+      task bootstrap:apps
+    )
     ```
 
-3. Watch the rollout of your cluster happen:
+2. Watch the rollout of your cluster happen:
 
     ```sh
     kubectl get pods --all-namespaces --watch
     ```
 
 > [!NOTE]
-> If you already have a running cluster and are only setting up a new development machine you can grab the config files from your password database, place them in the appropriate locations, and Continue on to 🎤 [**Verification Steps**](#-verification-steps)
-> Place `kubeconfig` in the workspace root, plug in an enrolled YubiKey (see [SOPS keys](./sops.md)), then run `task talos:config` to mint a short-lived talosconfig
+> For an existing cluster, skip bootstrap. Place `kubeconfig` in the workspace root and [mint a short-lived talosconfig](../talos/README.md) before continuing to cluster validation.
 
 #### Cluster validation
 

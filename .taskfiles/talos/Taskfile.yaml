@@ -9,10 +9,7 @@ tasks:
       TTL: '{{.TTL | default "24h"}}'
     preconditions: &mint-preconditions
       - test -f {{.TALOS_DIR}}/topf.yaml
-      - test -f {{.TALOS_DIR}}/talsecret.sops.yaml
-      - test -f {{.ROOT_DIR}}/.sops.yaml
-      - test -f {{.SOPS_AGE_KEY_FILE}}
-      - which topf sops talosctl yq
+      - which bw jq topf talosctl yq
 
   admin-config:
     desc: Mint a short-lived admin talosconfig in $XDG_RUNTIME_DIR [TTL=1h]
@@ -29,12 +26,7 @@ tasks:
     desc: Preview Talos config changes on all nodes
     dir: "{{.TALOS_DIR}}"
     cmd: topf apply --dry-run
-    preconditions:
-      - test -f {{.TALOS_DIR}}/topf.yaml
-      - test -f {{.TALOS_DIR}}/talsecret.sops.yaml
-      - test -f {{.ROOT_DIR}}/.sops.yaml
-      - test -f {{.SOPS_AGE_KEY_FILE}}
-      - which topf sops
+    preconditions: *mint-preconditions
 
   apply-node:
     desc: Apply Talos config to a node [IP=required]
@@ -65,4 +57,4 @@ tasks:
     prompt: This will destroy your cluster and reset the nodes back to maintenance mode... continue?
     cmd: topf reset --full={{.CLI_FORCE}} --graceful=false --wait-for-maintenance=false
     preconditions:
-      - which topf sops
+      - which topf

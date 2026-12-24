@@ -28,7 +28,7 @@ tasks:
         sh: yq -e '[.nodes[] | select(.role == "control-plane")][0].ip' {{.TALOS_DIR}}/topf.yaml
     preconditions:
       - test -f {{.TALOS_DIR}}/topf.yaml
-      - which topf talosctl yq
+      - which bw jq topf talosctl yq
 
   apps:
     desc: Bootstrap apps into the Talos cluster
@@ -37,6 +37,4 @@ tasks:
       - msg: Unsupported bash version, run `brew install bash` to upgrade
         sh: '{{if eq OS "darwin"}}test -f /opt/homebrew/bin/bash || test -f /usr/local/bin/bash{{end}}'
       - test -f {{.KUBECONFIG}}
-      - test -f {{.ROOT_DIR}}/.sops.yaml
       - test -f {{.SCRIPTS_DIR}}/bootstrap-apps.sh
-      - test -f {{.SOPS_AGE_KEY_FILE}}

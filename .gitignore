@@ -3,6 +3,7 @@
 *.key
 *.decrypted~*.yaml
 /age.key
+talsecret.yaml
 /cloudflare-tunnel.json
 /github-deploy.key
 /github-deploy.key.pub

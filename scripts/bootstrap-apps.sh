@@ -100,7 +100,7 @@ function sync_helm_releases() {
 function main() {
     : "${BW_SESSION:?Unlock the Bitwarden vault and export BW_SESSION}"
     check_env KUBECONFIG TALOSCONFIG
-    check_cli bw helmfile jq kubectl kustomize sops yq
+    check_cli bw helmfile jq kubectl kustomize yq
 
     # Apply resources and Helm releases
     wait_for_nodes
@@ -108,8 +108,6 @@ function main() {
     BW_SESSION="$BW_SESSION" bash "${ROOT_DIR}/scripts/bootstrap-settings.sh"
     BW_SESSION="$BW_SESSION" bash "${ROOT_DIR}/scripts/bootstrap-bitwarden.sh"
     unset BW_SESSION
-    sops decrypt "${ROOT_DIR}/bootstrap/sops-age.sops.yaml" |
-        kubectl --namespace flux-system apply --server-side --filename - -o name
     apply_crds
     sync_helm_releases
 

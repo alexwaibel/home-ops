@@ -37,7 +37,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          install_args: github:postfinance/topf aqua:siderolabs/talos aqua:mikefarah/yq aqua:getsops/sops
+          install_args: github:postfinance/topf aqua:siderolabs/talos aqua:mikefarah/yq
 
       - name: Check topf supports the Talos version
         run: |
@@ -60,8 +60,8 @@ jobs:
           umask 077
           mkdir -p talos/clusterconfig/ci
           trap 'rm -f talos/clusterconfig/ci/topf.yaml talos/clusterconfig/ci/secrets.yaml talos/clusterconfig/ci/output/nuc{1,2,3}.yaml; rmdir talos/clusterconfig/ci/output talos/clusterconfig/ci' EXIT
-          # Use disposable secrets, never the cluster's encrypted bundle.
-          yq '.secretsPath = "secrets.yaml" | .patchesDir = "../../"' \
+          # Use disposable secrets without accessing the personal vault.
+          yq 'del(.secretsProvider) | .secretsPath = "secrets.yaml" | .patchesDir = "../../"' \
             talos/topf.yaml > talos/clusterconfig/ci/topf.yaml
           topf secrets --topfconfig talos/clusterconfig/ci/topf.yaml --confirm=false > /dev/null
           topf render --topfconfig talos/clusterconfig/ci/topf.yaml \
