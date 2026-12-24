@@ -4,6 +4,14 @@ kind: Kustomization
 metadata:
   name: cloudnative-pg
 spec:
+  dependsOn:
+    - name: external-secrets-stores
+      namespace: external-secrets
+  healthChecks:
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: cloudnative-pg-backup
+      namespace: database
   interval: 1h
   path: ./kubernetes/apps/database/cloudnative-pg/app
   postBuild:
