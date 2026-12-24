@@ -10,9 +10,7 @@ spec:
   storage:
     size: 20Gi
     storageClass: openebs-hostpath
-  superuserSecret:
-    name: cloudnative-pg-secret
-  enableSuperuserAccess: true
+  enableSuperuserAccess: false
   postgresql:
     parameters:
       max_connections: "400"
