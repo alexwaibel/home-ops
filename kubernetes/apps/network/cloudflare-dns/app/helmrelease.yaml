@@ -15,9 +15,15 @@ spec:
       - name: CF_API_TOKEN
         valueFrom:
           secretKeyRef:
-            name: &secret cloudflare-dns-secret
+            name: &secret cloudflare-dns-credentials
             key: api-token
+      - name: CF_ZONE_ID
+        valueFrom:
+          secretKeyRef:
+            name: *secret
+            key: zone-id
     extraArgs:
+      - --zone-id-filter=$(CF_ZONE_ID)
       - --cloudflare-dns-records-per-page=1000
       - --cloudflare-proxied
       - --crd-source-apiversion=externaldns.k8s.io/v1alpha1
