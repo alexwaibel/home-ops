@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Mint a short-lived, role-scoped talosconfig. The long-lived admin config
-# derived from the secrets bundle only ever exists in a private temp dir.
+# Mint a short-lived, role-scoped talosconfig directly from the secrets bundle.
 #
 #   talosconfig.sh mint <role> <ttl> <output-path>
 #   talosconfig.sh run  <role> <ttl> -- <command...>   # TALOSCONFIG set for command only
 set -Eeuo pipefail
 
 usage() {
-    sed -n '5,6s/^#   //p' "${0}" >&2
+    sed -n '4,5s/^#   //p' "${0}" >&2
     exit 1
 }
 
@@ -20,6 +19,7 @@ case "${mode}" in
     run) [[ $# -ge 2 && "${1}" == "--" ]] || usage ;;
     *) usage ;;
 esac
+[[ -n "${role}" ]] || usage
 IFS=, read -ra roles <<< "${role}"
 for r in "${roles[@]}"; do
     [[ "${r}" =~ ^os:(admin|operator|reader|etcd:backup)$ ]] || { echo "Invalid role: ${r}" >&2; exit 1; }
@@ -56,13 +56,7 @@ tmp_dir="$(mktemp -d "${runtime_dir}/talosconfig.XXXXXX")"
 trap 'rm -rf "${tmp_dir}"' EXIT
 echo "$$" > "${tmp_dir}/pid"
 
-(cd "${talos_dir}" && topf talosconfig) > "${tmp_dir}/root"
-node="$(yq -e '[.nodes[] | select(.role == "control-plane")][0].ip' "${talos_dir}/topf.yaml")"
-talosctl --talosconfig "${tmp_dir}/root" --nodes "${node}" \
-    config new --roles "${role}" --crt-ttl "${ttl}" "${tmp_dir}/minted" > /dev/null
-rm -f "${tmp_dir}/root"
-mapfile -t nodes < <(yq '.nodes[].ip' "${talos_dir}/topf.yaml")
-talosctl --talosconfig "${tmp_dir}/minted" config node "${nodes[@]}"
+(cd "${talos_dir}" && topf talosconfig --roles "${role}" --validity "${ttl}") > "${tmp_dir}/minted"
 
 if [[ "${mode}" == "mint" ]]; then
     mkdir -p "$(dirname "${1}")"

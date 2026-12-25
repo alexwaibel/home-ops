@@ -63,7 +63,7 @@ jobs:
           # Use disposable secrets without accessing the personal vault.
           yq 'del(.secretsProvider) | .secretsPath = "secrets.yaml" | .patchesDir = "../../"' \
             talos/topf.yaml > talos/clusterconfig/ci/topf.yaml
-          topf secrets --topfconfig talos/clusterconfig/ci/topf.yaml --confirm=false > /dev/null
+          talosctl gen secrets --output-file talos/clusterconfig/ci/secrets.yaml
           topf render --topfconfig talos/clusterconfig/ci/topf.yaml \
             --output talos/clusterconfig/ci/output
           for f in talos/clusterconfig/ci/output/nuc{1,2,3}.yaml; do

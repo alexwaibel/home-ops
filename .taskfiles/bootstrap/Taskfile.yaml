@@ -20,7 +20,7 @@ tasks:
     desc: Bootstrap the Talos cluster
     dir: "{{.TALOS_DIR}}"
     cmds:
-      - topf apply --auto-bootstrap --allow-not-ready --skip-post-apply-checks
+      - topf apply --auto-bootstrap --allow-not-ready --skip-stabilization
       - bash {{.SCRIPTS_DIR}}/talosconfig.sh run os:admin 15m -- talosctl --nodes {{.CONTROL_PLANE_IP}} kubeconfig {{.ROOT_DIR}} --force
       - task: :talos:config
     vars:

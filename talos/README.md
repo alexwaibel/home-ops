@@ -34,8 +34,8 @@ A dry-run exits with status 2 when changes are detected; review the diff before 
 ## talosctl access
 
 Client certificates can't be revoked short of rotating the Talos CA, so only
-short-lived ones are kept on disk. `scripts/talosconfig.sh` derives them via the
-admin config from the secrets bundle, which only exists in a private temp dir.
+short-lived ones are kept on disk. `scripts/talosconfig.sh` uses `topf talosconfig`
+to issue them directly from the vault bundle without an intermediate admin certificate.
 
 - `task talos:config` mints an `os:reader` config (24h) at `$TALOSCONFIG`.
 - `task talos:admin-config` mints an `os:admin` config (1h) under
