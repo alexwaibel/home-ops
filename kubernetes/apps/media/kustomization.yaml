@@ -19,6 +19,7 @@ resources:
   - ./crosspoint-sync/ks.yaml
   - ./lidarr/ks.yaml
   - ./music-assistant/ks.yaml
+  - ./nfs/ks.yaml
   - ./romm/ks.yaml
   - ./seerr/ks.yaml
   - ./plex/ks.yaml

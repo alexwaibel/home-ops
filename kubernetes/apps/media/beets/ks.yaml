@@ -6,6 +6,7 @@ metadata:
   name: &app beets
 spec:
   dependsOn:
+    - name: nfs-music
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h

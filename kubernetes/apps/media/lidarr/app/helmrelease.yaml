@@ -84,8 +84,6 @@ spec:
       tmp:
         type: emptyDir
       media:
-        type: nfs
-        server: 192.168.20.11
-        path: /data/media
+        existingClaim: nfs-media
         globalMounts:
           - path: /media

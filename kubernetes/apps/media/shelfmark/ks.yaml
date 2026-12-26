@@ -5,6 +5,7 @@ metadata:
   name: &app shelfmark
 spec:
   dependsOn:
+    - name: nfs-books
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: bookboss

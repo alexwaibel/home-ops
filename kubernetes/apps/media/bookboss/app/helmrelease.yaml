@@ -91,16 +91,12 @@ spec:
         globalMounts:
           - path: /tmp
       library:
-        type: nfs
-        server: 192.168.20.11
-        path: /data/books
+        existingClaim: nfs-books
         globalMounts:
           - path: /library/books
             subPath: library
       bookdrop:
-        type: nfs
-        server: 192.168.20.11
-        path: /data/books
+        existingClaim: nfs-books
         globalMounts:
           - path: /library/bookdrop
             subPath: ingest

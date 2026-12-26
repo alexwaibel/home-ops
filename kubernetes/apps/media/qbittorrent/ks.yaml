@@ -4,6 +4,8 @@ kind: Kustomization
 metadata:
   name: &app qbittorrent
 spec:
+  dependsOn:
+    - name: nfs-downloads
   interval: 1h
   path: ./kubernetes/apps/media/qbittorrent/app
   postBuild:

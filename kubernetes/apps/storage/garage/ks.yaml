@@ -4,6 +4,9 @@ kind: Kustomization
 metadata:
   name: &app garage
 spec:
+  dependsOn:
+    - name: csi-driver-nfs
+      namespace: kube-system
   interval: 1h
   path: ./kubernetes/apps/storage/garage/app
   postBuild:
@@ -12,6 +15,9 @@ spec:
         kind: Secret
     substitute:
       APP: *app
+      NFS_NAME: nfs-garage
+      NFS_NAMESPACE: storage
+      NFS_PATH: /data/garage
   prune: true
   sourceRef:
     kind: GitRepository

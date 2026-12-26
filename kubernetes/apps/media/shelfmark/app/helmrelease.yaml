@@ -112,9 +112,7 @@ spec:
         globalMounts:
           - path: /var/log/shelfmark
       books:
-        type: nfs
-        server: 192.168.20.11
-        path: /data/books
+        existingClaim: nfs-books
         globalMounts:
           - path: /books
             subPath: ingest

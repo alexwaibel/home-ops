@@ -34,6 +34,7 @@ metadata:
   name: &app radarr
 spec:
   dependsOn:
+    - name: nfs-media
     - name: radarr-database
     - name: external-secrets-stores
       namespace: external-secrets

@@ -98,8 +98,6 @@ spec:
           - path: /etc/garage.toml
             subPath: configuration.toml
       data:
-        type: nfs
-        server: 192.168.20.11
-        path: /data/garage
+        existingClaim: nfs-garage
         globalMounts:
           - path: /data/garage
