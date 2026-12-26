@@ -8,8 +8,6 @@ spec:
     kind: OCIRepository
     name: volsync
   dependsOn:
-    - name: garage
-      namespace: storage
     - name: snapshot-controller
       namespace: volsync-system
   interval: 1h

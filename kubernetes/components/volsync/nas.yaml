@@ -1,49 +1,27 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: "${APP}-volsync-garage"
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: bitwarden-secrets-manager
-  target:
-    name: "${APP}-volsync-garage-secret"
-    template:
-      engineVersion: v2
-      data:
-        RESTIC_REPOSITORY: "{{ .RESTIC_REPOSITORY_TEMPLATE }}/${APP}"
-        RESTIC_PASSWORD: "{{ .password }}"
-        AWS_ACCESS_KEY_ID: "{{ .AWS_ACCESS_KEY_ID }}"
-        AWS_SECRET_ACCESS_KEY: "{{ .AWS_SECRET_ACCESS_KEY }}"
-  data:
-    - secretKey: password
-      remoteRef:
-        key: volsync-restic-password
-  dataFrom:
-    - extract:
-        key: volsync-garage
----
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/volsync.backube/replicationsource_v1alpha1.json
 apiVersion: volsync.backube/v1alpha1
 kind: ReplicationSource
 metadata:
-  name: "${APP}"
+  name: "${APP}-kopia-nas"
 spec:
   sourcePVC: "${APP}"
   trigger:
     schedule: "0 * * * *"
-  restic:
+  kopia:
+    repository: "${APP}-kopia-nas-secret"
+    moverVolumes:
+      - mountPath: backups
+        volumeSource:
+          persistentVolumeClaim:
+            claimName: "${APP}-kopia-nas"
     copyMethod: "${VOLSYNC_COPYMETHOD:-Snapshot}"
-    pruneIntervalDays: 7
-    repository: "${APP}-volsync-garage-secret"
     volumeSnapshotClassName: "${VOLSYNC_SNAPSHOTCLASS:-csi-ceph-blockpool}"
+    storageClassName: "${VOLSYNC_STORAGECLASS:-ceph-block}"
+    accessModes: ["${VOLSYNC_ACCESSMODES:-ReadWriteOnce}"]
     cacheCapacity: "${VOLSYNC_CACHE_CAPACITY:-4Gi}"
     cacheStorageClassName: "${VOLSYNC_CACHE_SNAPSHOTCLASS:-openebs-hostpath}"
     cacheAccessModes: ["${VOLSYNC_CACHE_ACCESSMODES:-ReadWriteOnce}"]
-    storageClassName: "${VOLSYNC_STORAGECLASS:-ceph-block}"
-    accessModes: ["${VOLSYNC_ACCESSMODES:-ReadWriteOnce}"]
     moverSecurityContext:
       runAsUser: 568
       runAsGroup: 568
@@ -61,16 +39,24 @@ metadata:
 spec:
   trigger:
     manual: restore-once
-  restic:
-    repository: "${APP}-volsync-garage-secret"
-    copyMethod: Snapshot # must be Snapshot
+  kopia:
+    repository: "${APP}-kopia-nas-secret"
+    sourceIdentity:
+      sourceName: "${APP}-kopia-nas"
+      sourcePVCName: "${APP}"
+    moverVolumes:
+      - mountPath: backups
+        volumeSource:
+          persistentVolumeClaim:
+            claimName: "${APP}-kopia-nas"
+    copyMethod: Snapshot
     volumeSnapshotClassName: "${VOLSYNC_SNAPSHOTCLASS:-csi-ceph-blockpool}"
-    cacheStorageClassName: "${VOLSYNC_CACHE_SNAPSHOTCLASS:-openebs-hostpath}"
-    cacheAccessModes: ["${VOLSYNC_CACHE_ACCESSMODES:-ReadWriteOnce}"]
-    cacheCapacity: "${VOLSYNC_CACHE_CAPACITY:-8Gi}"
     storageClassName: "${VOLSYNC_STORAGECLASS:-ceph-block}"
     accessModes: ["${VOLSYNC_ACCESSMODES:-ReadWriteOnce}"]
     capacity: "${VOLSYNC_CAPACITY}"
+    cacheCapacity: "${VOLSYNC_CACHE_CAPACITY:-8Gi}"
+    cacheStorageClassName: "${VOLSYNC_CACHE_SNAPSHOTCLASS:-openebs-hostpath}"
+    cacheAccessModes: ["${VOLSYNC_CACHE_ACCESSMODES:-ReadWriteOnce}"]
     moverSecurityContext:
       runAsUser: 568
       runAsGroup: 568

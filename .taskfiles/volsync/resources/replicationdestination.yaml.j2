@@ -2,22 +2,23 @@
 apiVersion: volsync.backube/v1alpha1
 kind: ReplicationDestination
 metadata:
-  name: {{ ENV.APP }}-manual
-  namespace: {{ ENV.NS }}
+  name: {{ name }}
 spec:
   trigger:
     manual: restore-once
-  restic:
-    repository: {{ ENV.APP }}-volsync-garage-secret
-    destinationPVC: {{ ENV.CLAIM }}
+  kopia:
+    repository: {{ spec.kopia.repository }}
+    sourceIdentity:
+      sourceName: {{ metadata.name }}
+      sourcePVCName: {{ spec.sourcePVC }}
+    destinationPVC: {{ name }}
     copyMethod: Direct
-    storageClassName: {{ ENV.STORAGE_CLASS_NAME }}
-    accessModes: {{ ENV.ACCESS_MODES }}
-    previous: {{ ENV.PREVIOUS }}
-    moverSecurityContext:
-      runAsUser: {{ ENV.PUID }}
-      runAsGroup: {{ ENV.PGID }}
-      fsGroup: {{ ENV.PGID }}
-    enableFileDeletion: true
+    previous: {{ previous | int }}
     cleanupCachePVC: true
-    cleanupTempPVC: true
+    cacheCapacity: {{ spec.kopia.cacheCapacity }}
+    cacheStorageClassName: {{ spec.kopia.cacheStorageClassName }}
+    cacheAccessModes: {{ spec.kopia.cacheAccessModes | tojson }}
+    moverSecurityContext: {{ spec.kopia.moverSecurityContext | tojson }}
+{% if spec.kopia.moverVolumes is defined %}
+    moverVolumes: {{ spec.kopia.moverVolumes | tojson }}
+{% endif %}

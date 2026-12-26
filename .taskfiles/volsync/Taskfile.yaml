@@ -2,19 +2,17 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 version: "3"
 
-# Taskfile used to manage certain VolSync tasks for a given application, limitations are as followed.
-#   1. Fluxtomization, HelmRelease, PVC, ReplicationSource all have the same name (e.g. plex)
-#   2. ReplicationSource and ReplicationDestination are a Restic repository
-#   3. Each application only has one PVC that is being replicated
-
 vars:
-  VOLSYNC_RESOURCES_DIR: "{{.ROOT_DIR}}/.taskfiles/Volsync/resources"
+  NS: '{{.NS | default "default"}}'
+  REPO: '{{.REPO | default "nas"}}'
+  RESOURCES: "{{.ROOT_DIR}}/.taskfiles/volsync/resources"
+  K: "kubectl -n {{.NS}}"
 
 tasks:
   state-*:
     desc: Suspend or resume Volsync
     cmds:
-      - flux --namespace flux-system {{.STATE}} kustomization volsync
+      - flux --namespace volsync-system {{.STATE}} kustomization volsync
       - flux --namespace volsync-system {{.STATE}} helmrelease volsync
       - kubectl --namespace volsync-system scale deployment volsync --replicas {{if eq .STATE "suspend"}}0{{else}}1{{end}}
     vars:
@@ -23,89 +21,119 @@ tasks:
       - '[[ "{{.STATE}}" == "suspend" || "{{.STATE}}" == "resume" ]]'
       - which flux kubectl
 
-  unlock:
-    desc: Unlock all restic source repos
-    cmds:
-      - for: { var: SOURCES, split: "\n" }
-        cmd: kubectl --namespace {{splitList "," .ITEM | first}} patch --field-manager=flux-client-side-apply replicationsources {{splitList "," .ITEM | last}} --type merge --patch "{\"spec\":{\"restic\":{\"unlock\":\"{{now | unixEpoch}}\"}}}"
-    vars:
-      SOURCES:
-        sh: kubectl get replicationsources --all-namespaces --no-headers --output=jsonpath='{range .items[*]}{.metadata.namespace},{.metadata.name}{"\n"}{end}'
-    preconditions:
-      - which kubectl
-
   snapshot:
-    desc: Snapshot an app [NS=default] [APP=required]
-    cmds:
-      - kubectl --namespace {{.NS}} patch replicationsources {{.APP}} --type merge -p '{"spec":{"trigger":{"manual":"{{now | unixEpoch}}"}}}'
-      - until kubectl --namespace {{.NS}} get job/{{.JOB}} &>/dev/null; do sleep 5; done
-      - kubectl --namespace {{.NS}} wait job/{{.JOB}} --for=condition=complete --timeout=120m
+    desc: Snapshot an app [NS=default] [APP=required] [REPO=nas|b2]
     vars:
-      NS: '{{.NS | default "default"}}'
-      JOB: volsync-src-{{.APP}}
+      SOURCE: "{{.APP}}-kopia-{{.REPO}}"
+      TRIGGER:
+        sh: date +%s%N
     requires:
       vars: [APP]
     preconditions:
-      - kubectl --namespace {{.NS}} get replicationsources {{.APP}}
-      - which kubectl
+      - '[[ "{{.REPO}}" == "nas" || "{{.REPO}}" == "b2" ]]'
+    cmds:
+      - |
+        kubectl -n {{.NS}} patch replicationsource {{.SOURCE}} --type merge \
+          -p '{"spec":{"trigger":{"manual":"{{.TRIGGER}}"}}}'
+      # Only clear our own trigger; another caller may have requested a newer snapshot.
+      - defer: |
+          kubectl -n {{.NS}} patch replicationsource {{.SOURCE}} --type json \
+            -p '[{"op":"test","path":"/spec/trigger/manual","value":"{{.TRIGGER}}"},{"op":"remove","path":"/spec/trigger/manual"}]'
+      - |
+        kubectl -n {{.NS}} wait replicationsource/{{.SOURCE}} \
+          --for="jsonpath={.status.lastManualSync}={{.TRIGGER}}" --timeout=120m
+
+  restore-test:
+    desc: Restore into a separate PVC for inspection [NS=default] [APP=required] [REPO=nas|b2] [PREVIOUS=0]
+    vars:
+      RESTORE: '{{.RESTORE | default (printf "%s-restore-%d" .APP now.UnixNano)}}'
+      PREVIOUS: '{{.PREVIOUS | default "0"}}'
+      SOURCE: "{{.APP}}-kopia-{{.REPO}}"
+    requires:
+      vars: [APP]
+    preconditions:
+      - '[[ "{{.REPO}}" == "nas" || "{{.REPO}}" == "b2" ]]'
+      - '[[ "{{.PREVIOUS}}" =~ ^(0|[1-9][0-9]*)$ ]]'
+      - which kubectl minijinja-cli jq
+      - |
+        {{.K}} get replicationsource {{.SOURCE}} -o json |
+          jq -e '.spec.sourcePVC == "{{.APP}}" and .spec.kopia.repository and .status.lastSyncTime'
+    cmds:
+      # A missing Kopia snapshot can still report success. Always start with a fresh PVC.
+      - |
+        {{.K}} get pvc {{.APP}} -o json |
+          minijinja-cli --strict -f json -D name={{.RESTORE}} {{.RESOURCES}}/claim.yaml.j2 - |
+          {{.K}} create -f -
+      - |
+        {{.K}} get replicationsource {{.SOURCE}} -o json |
+          minijinja-cli --strict -f json -D name={{.RESTORE}} -D previous={{.PREVIOUS}} {{.RESOURCES}}/replicationdestination.yaml.j2 - |
+          {{.K}} create -f -
+      - "{{.K}} wait replicationdestination/{{.RESTORE}} --for=jsonpath='{.status.lastManualSync}'=restore-once --timeout=120m"
+      - "{{.K}} delete replicationdestination {{.RESTORE}} --cascade=foreground --timeout=5m"
+      - task: restore-pod
+        vars:
+          RESTORE: "{{.RESTORE}}"
+          MODE: check
+      - echo "Restored to PVC {{.NS}}/{{.RESTORE}}"
 
   restore:
-    desc: Restore an app [NS=default] [APP=required] [PREVIOUS=required]
-    cmds:
-      # Suspend
-      - flux --namespace flux-system suspend kustomization {{.APP}}
-      - flux --namespace {{.NS}} suspend helmrelease {{.APP}}
-      - kubectl --namespace {{.NS}} scale {{.CONTROLLER}}/{{.APP}} --replicas 0
-      - kubectl --namespace {{.NS}} wait pod --for=delete --selector="app.kubernetes.io/name={{.APP}}" --timeout=5m
-      # Restore
-      - minijinja-cli {{.VOLSYNC_RESOURCES_DIR}}/replicationdestination.yaml.j2 | kubectl apply --server-side --filename -
-      - until kubectl --namespace {{.NS}} get job/volsync-dst-{{.APP}}-manual &>/dev/null; do sleep 5; done
-      - kubectl --namespace {{.NS}} wait job/volsync-dst-{{.APP}}-manual --for=condition=complete --timeout=120m
-      - kubectl --namespace {{.NS}} delete replicationdestination {{.APP}}-manual
-      # Resume
-      - flux --namespace flux-system resume kustomization {{.APP}}
-      - flux --namespace {{.NS}} resume helmrelease {{.APP}}
-      - flux --namespace {{.NS}} reconcile helmrelease {{.APP}} --force
-      - kubectl --namespace {{.NS}} wait pod --for=condition=ready --selector="app.kubernetes.io/name={{.APP}}" --timeout=5m
+    desc: Replace live PVC contents after taking a rollback snapshot [NS=default] [APP=required] [REPO=nas|b2] [PREVIOUS=0]
+    prompt: Replace the live contents of {{.NS}}/{{.APP}} with the selected {{.REPO}} backup?
     vars:
-      NS: '{{.NS | default "default"}}'
-      CONTROLLER:
-        sh: kubectl --namespace {{.NS}} get deployment {{.APP}} &>/dev/null && echo deployment || echo statefulset
-    env:
-      NS: "{{.NS}}"
-      APP: "{{.APP}}"
-      PREVIOUS: "{{.PREVIOUS}}"
-      CLAIM:
-        sh: kubectl --namespace {{.NS}} get replicationsources/{{.APP}} --output=jsonpath="{.spec.sourcePVC}"
-      ACCESS_MODES:
-        sh: kubectl --namespace {{.NS}} get replicationsources/{{.APP}} --output=jsonpath="{.spec.restic.accessModes}"
-      STORAGE_CLASS_NAME:
-        sh: kubectl --namespace {{.NS}} get replicationsources/{{.APP}} --output=jsonpath="{.spec.restic.storageClassName}"
-      PUID:
-        sh: kubectl --namespace {{.NS}} get replicationsources/{{.APP}} --output=jsonpath="{.spec.restic.moverSecurityContext.runAsUser}"
-      PGID:
-        sh: kubectl --namespace {{.NS}} get replicationsources/{{.APP}} --output=jsonpath="{.spec.restic.moverSecurityContext.runAsGroup}"
-    requires:
-      vars: [APP, PREVIOUS]
-    preconditions:
-      - test -f {{.VOLSYNC_RESOURCES_DIR}}/replicationdestination.yaml.j2
-      - which flux kubectl minijinja-cli
-
-  unlock-local:
-    desc: Unlock a restic source repo from local machine [NS=default] [APP=required]
-    cmds:
-      - minijinja-cli {{.VOLSYNC_RESOURCES_DIR}}/unlock.yaml.j2 | kubectl apply --server-side --filename -
-      - until kubectl --namespace {{.NS}} get job/volsync-unlock-{{.APP}} &>/dev/null; do sleep 5; done
-      - kubectl --namespace {{.NS}} wait job/volsync-unlock-{{.APP}} --for condition=complete --timeout=5m
-      - stern --namespace {{.NS}} job/volsync-unlock-{{.APP}} --no-follow
-      - kubectl --namespace {{.NS}} delete job volsync-unlock-{{.APP}}
-    vars:
-      NS: '{{.NS | default "default"}}'
-    env:
-      NS: "{{.NS}}"
-      APP: "{{.APP}}"
+      RESTORE: "{{.APP}}-restore-{{now.UnixNano}}"
+      SOURCES: "{{.APP}}-kopia-nas {{.APP}}-kopia-b2"
+      WORKLOAD:
+        sh: |
+          {{.K}} get deployment,statefulset -o json | jq -er '
+            [.items[] | select(.metadata.name == "{{.APP}}" and any(.spec.template.spec.volumes[]?; .persistentVolumeClaim.claimName == "{{.APP}}"))]
+            | select(length == 1) | .[0] | .kind + "/" + .metadata.name'
+      REPLICAS:
+        sh: "{{.K}} get {{.WORKLOAD}} -o json | jq -er '.spec.replicas | select(. > 0)'"
     requires:
       vars: [APP]
     preconditions:
-      - test -f {{.VOLSYNC_RESOURCES_DIR}}/unlock.yaml.j2
-      - which kubectl minijinja-cli stern
+      - which flux
+      - |
+        {{.K}} get kustomization.kustomize.toolkit.fluxcd.io/{{.APP}} helmrelease/{{.APP}} \
+          replicationsource/{{.APP}}-kopia-nas replicationsource/{{.APP}}-kopia-b2 -o json |
+          jq -e 'all(.items[]; (.spec.suspend or .spec.paused) | not)'
+    cmds:
+      - task: restore-test
+        vars:
+          RESTORE: "{{.RESTORE}}"
+      - flux -n {{.NS}} suspend kustomization {{.APP}}
+      - flux -n {{.NS}} suspend helmrelease {{.APP}}
+      - |
+        {{.K}} patch replicationsource {{.SOURCES}} --type merge -p '{"spec":{"paused":true}}'
+      - "{{.K}} scale {{.WORKLOAD}} --replicas=0"
+      - "{{.K}} wait pod --for=delete -l app.kubernetes.io/name={{.APP}} --timeout=5m"
+      - |
+        {{.K}} get replicationsource {{.APP}}-kopia-{{.REPO}} -o json |
+          minijinja-cli --strict -f json -D name={{.RESTORE}} {{.RESOURCES}}/snapshot.yaml.j2 - |
+          {{.K}} create -f -
+      - "{{.K}} wait volumesnapshot/{{.RESTORE}} --for=jsonpath='{.status.readyToUse}'=true --timeout=10m"
+      - echo "Keeping rollback snapshot {{.NS}}/{{.RESTORE}}"
+      - task: restore-pod
+        vars:
+          RESTORE: "{{.RESTORE}}"
+          MODE: copy
+      # Do not automatically restart the app on a partial copy.
+      - "{{.K}} scale {{.WORKLOAD}} --replicas={{.REPLICAS}}"
+      - |
+        {{.K}} patch replicationsource {{.SOURCES}} --type merge -p '{"spec":{"paused":null}}'
+      - flux -n {{.NS}} resume helmrelease {{.APP}}
+      - flux -n {{.NS}} resume kustomization {{.APP}}
+      - "{{.K}} rollout status {{.WORKLOAD}} --timeout=5m"
+      - "{{.K}} delete pvc {{.RESTORE}}"
+
+  restore-pod:
+    internal: true
+    cmds:
+      - |
+        kubectl -n volsync-system get deployment volsync -o json |
+          minijinja-cli --strict -f json -D name={{.RESTORE}} -D app={{.APP}} -D mode={{.MODE}} {{.RESOURCES}}/restore-pod.yaml.j2 - |
+          {{.K}} create -f -
+      - "{{.K}} wait pod/{{.RESTORE}}-{{.MODE}} --for=jsonpath='{.status.containerStatuses[0].state.terminated.exitCode}' --timeout=120m"
+      - "{{.K}} logs {{.RESTORE}}-{{.MODE}}"
+      - "{{.K}} wait pod/{{.RESTORE}}-{{.MODE}} --for=jsonpath='{.status.phase}'=Succeeded --timeout=30s"
+      - "{{.K}} delete pod {{.RESTORE}}-{{.MODE}}"

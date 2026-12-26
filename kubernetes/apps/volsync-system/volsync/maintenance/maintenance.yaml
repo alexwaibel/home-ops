@@ -1,0 +1,37 @@
+---
+apiVersion: volsync.backube/v1alpha1
+kind: KopiaMaintenance
+metadata:
+  name: volsync-kopia-nas
+spec:
+  enabled: true
+  trigger:
+    schedule: "45 3 * * *"
+  repository:
+    repository: volsync-kopia-nas-secret
+    repositoryType: filesystem
+  moverVolumes:
+    - mountPath: backups
+      volumeSource:
+        persistentVolumeClaim:
+          claimName: "${APP}-kopia-nas"
+  podSecurityContext:
+    runAsUser: 568
+    runAsGroup: 568
+    fsGroup: 568
+---
+apiVersion: volsync.backube/v1alpha1
+kind: KopiaMaintenance
+metadata:
+  name: volsync-kopia-b2
+spec:
+  enabled: true
+  trigger:
+    schedule: "45 4 * * *"
+  repository:
+    repository: volsync-kopia-b2-secret
+    repositoryType: s3
+  podSecurityContext:
+    runAsUser: 568
+    runAsGroup: 568
+    fsGroup: 568

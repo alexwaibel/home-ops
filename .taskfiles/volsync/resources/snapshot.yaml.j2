@@ -1,0 +1,9 @@
+---
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: {{ name }}
+spec:
+  volumeSnapshotClassName: {{ spec.kopia.volumeSnapshotClassName }}
+  source:
+    persistentVolumeClaimName: {{ spec.sourcePVC }}

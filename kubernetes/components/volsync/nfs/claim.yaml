@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: "${APP}-kopia-nas"
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: "${APP_NAMESPACE}-${APP}-kopia-nas"
+  resources:
+    requests:
+      storage: 1Gi

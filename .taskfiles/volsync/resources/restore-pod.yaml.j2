@@ -1,0 +1,54 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ name ~ "-" ~ mode }}
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 568
+    runAsGroup: 568
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: restore
+      image: {{ (spec.template.spec.containers | selectattr("name", "equalto", "manager") | first).image }}
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+      command: ["/bin/bash", "-ec"]
+      args:
+        - |
+          shopt -s nullglob dotglob
+          for item in /backup/*; do
+            [[ $item != /backup/lost+found && $item != /backup/.snap ]] || continue
+{% if mode == "copy" %}
+            exec rsync -aHc --no-owner --no-group --omit-dir-times --delete-after \
+              --exclude=/lost+found --exclude=/.snap /backup/ /live/
+{% else %}
+            exit 0
+{% endif %}
+          done
+          echo "No restored data found" >&2
+          exit 1
+      volumeMounts:
+        - name: backup
+          mountPath: /backup
+          readOnly: true
+{% if mode == "copy" %}
+        - name: live
+          mountPath: /live
+{% endif %}
+  volumes:
+    - name: backup
+      persistentVolumeClaim:
+        claimName: {{ name }}
+        readOnly: true
+{% if mode == "copy" %}
+    - name: live
+      persistentVolumeClaim:
+        claimName: {{ app }}
+{% endif %}

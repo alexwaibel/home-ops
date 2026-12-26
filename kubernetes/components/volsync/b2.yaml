@@ -1,55 +1,22 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: "${APP}-volsync-b2"
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: bitwarden-secrets-manager
-  target:
-    name: "${APP}-volsync-b2-secret"
-    template:
-      engineVersion: v2
-      data:
-        RESTIC_REPOSITORY: "{{ .repositoryTemplate }}/${APP}"
-        RESTIC_PASSWORD: "{{ .password }}"
-        AWS_ACCESS_KEY_ID: "{{ .awsAccessKey }}"
-        AWS_SECRET_ACCESS_KEY: "{{ .awsSecretKey }}"
-  data:
-    - secretKey: repositoryTemplate
-      remoteRef:
-        key: volsync-b2-restic-repository-template
-    - secretKey: password
-      remoteRef:
-        key: volsync-restic-password
-    - secretKey: awsAccessKey
-      remoteRef:
-        key: volsync-b2-aws-access-key-id
-    - secretKey: awsSecretKey
-      remoteRef:
-        key: volsync-b2-aws-secret-access-key
----
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/volsync.backube/replicationsource_v1alpha1.json
 apiVersion: volsync.backube/v1alpha1
 kind: ReplicationSource
 metadata:
-  name: "${APP}-b2"
+  name: "${APP}-kopia-b2"
 spec:
   sourcePVC: "${APP}"
   trigger:
     schedule: "0 0 * * *"
-  restic:
+  kopia:
+    repository: "${APP}-kopia-b2-secret"
     copyMethod: "${VOLSYNC_COPYMETHOD:-Snapshot}"
-    pruneIntervalDays: 7
-    repository: "${APP}-volsync-b2-secret"
     volumeSnapshotClassName: "${VOLSYNC_SNAPSHOTCLASS:-csi-ceph-blockpool}"
+    storageClassName: "${VOLSYNC_STORAGECLASS:-ceph-block}"
+    accessModes: ["${VOLSYNC_ACCESSMODES:-ReadWriteOnce}"]
     cacheCapacity: "${VOLSYNC_CACHE_CAPACITY:-4Gi}"
     cacheStorageClassName: "${VOLSYNC_CACHE_SNAPSHOTCLASS:-openebs-hostpath}"
     cacheAccessModes: ["${VOLSYNC_CACHE_ACCESSMODES:-ReadWriteOnce}"]
-    storageClassName: "${VOLSYNC_STORAGECLASS:-ceph-block}"
-    accessModes: ["${VOLSYNC_ACCESSMODES:-ReadWriteOnce}"]
     moverSecurityContext:
       runAsUser: 568
       runAsGroup: 568
