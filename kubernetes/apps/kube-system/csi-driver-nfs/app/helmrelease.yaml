@@ -1,0 +1,23 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: csi-driver-nfs
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: csi-driver-nfs
+  interval: 1h
+  values:
+    # Static NAS exports only need the node plugin.
+    controller:
+      replicas: 0
+      enableSnapshotter: false
+    rbac:
+      create: false
+    externalSnapshotter:
+      customResourceDefinitions:
+        enabled: false
+    feature:
+      # Preserve NAS ownership even for pods that specify fsGroup.
+      fsGroupPolicy: None
