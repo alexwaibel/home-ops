@@ -6,6 +6,8 @@ metadata:
   name: &app slskd
 spec:
   dependsOn:
+    - name: nfs-downloads
+    - name: nfs-music
     - name: external-secrets-stores
       namespace: external-secrets
     - name: rook-ceph-cluster

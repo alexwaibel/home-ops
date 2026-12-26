@@ -1,0 +1,22 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ${NFS_NAME}
+spec:
+  accessModes: ["${NFS_ACCESS_MODE:-ReadWriteMany}"]
+  # Static NAS capacity is for binding only, not a quota.
+  capacity:
+    storage: 1Gi
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: ${NFS_NAMESPACE}
+    name: ${NFS_NAME}
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: "${NFS_SERVER}#${NFS_PATH}#"
+    readOnly: ${NFS_READ_ONLY:-false}
+    volumeAttributes:
+      server: ${NFS_SERVER}
+      share: ${NFS_PATH}

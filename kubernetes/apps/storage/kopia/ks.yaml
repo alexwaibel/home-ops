@@ -5,6 +5,8 @@ metadata:
   name: &app kopia
 spec:
   dependsOn:
+    - name: csi-driver-nfs
+      namespace: kube-system
     - name: external-secrets-stores
       namespace: external-secrets
   interval: 1h
@@ -15,6 +17,11 @@ spec:
         kind: Secret
     substitute:
       APP: *app
+      NFS_NAME: nfs-data
+      NFS_NAMESPACE: storage
+      NFS_PATH: /data
+      NFS_ACCESS_MODE: ReadOnlyMany
+      NFS_READ_ONLY: "true"
   prune: true
   sourceRef:
     kind: GitRepository

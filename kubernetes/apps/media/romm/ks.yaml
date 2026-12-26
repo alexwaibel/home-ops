@@ -33,6 +33,8 @@ metadata:
   name: &app romm
 spec:
   dependsOn:
+    - name: csi-driver-nfs
+      namespace: kube-system
     - name: romm-database
     - name: dragonfly-cluster
       namespace: database
@@ -44,6 +46,9 @@ spec:
         kind: Secret
     substitute:
       APP: *app
+      NFS_NAME: nfs-games
+      NFS_NAMESPACE: media
+      NFS_PATH: /data/games
       VOLSYNC_CAPACITY: 10Gi
   prune: true
   sourceRef:

@@ -34,6 +34,7 @@ metadata:
   name: &app sonarr
 spec:
   dependsOn:
+    - name: nfs-media
     - name: sonarr-database
   interval: 1h
   path: ./kubernetes/apps/media/sonarr/app

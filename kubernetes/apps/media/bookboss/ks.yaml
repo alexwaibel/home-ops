@@ -33,6 +33,7 @@ metadata:
   name: &app bookboss
 spec:
   dependsOn:
+    - name: nfs-books
     - name: bookboss-database
   interval: 1h
   path: ./kubernetes/apps/media/bookboss/app

@@ -5,6 +5,7 @@ metadata:
   name: &app plex
 spec:
   dependsOn:
+    - name: nfs-media
     - name: external-secrets-stores
       namespace: external-secrets
     - name: intel-device-plugin-gpu

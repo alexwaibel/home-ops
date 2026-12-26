@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ${NFS_NAME}
+spec:
+  accessModes: ["${NFS_ACCESS_MODE:-ReadWriteMany}"]
+  storageClassName: ""
+  volumeName: ${NFS_NAME}
+  resources:
+    requests:
+      storage: 1Gi
