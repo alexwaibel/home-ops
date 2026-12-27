@@ -1,0 +1,5 @@
+---
+templates:
+  default:
+    chart: '{{ (fromYaml (tpl (readFile "./templates/source.yaml.gotmpl") .)).url }}'
+    version: '{{ (fromYaml (tpl (readFile "./templates/source.yaml.gotmpl") .)).ref.tag }}'

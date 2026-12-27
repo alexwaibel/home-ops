@@ -1,0 +1,3 @@
+{{- $app := .Release.Labels | get "app" .Release.Name -}}
+{{- $path := printf "../../kubernetes/apps/%s/%s/app/ocirepository.yaml" .Release.Namespace $app -}}
+{{ (fromYaml (readFile $path)).spec | toYaml }}

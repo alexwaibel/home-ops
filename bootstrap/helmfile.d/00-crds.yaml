@@ -10,6 +10,11 @@
 # workloads that reference them, avoiding the need for dependsOn chains on nearly
 # every Kustomization that consumes a CRD-backed resource.
 
+bases:
+  - templates/default.yaml
+
+defaultInherit: default
+
 helmDefaults:
   args:
     - --include-crds
@@ -18,20 +23,20 @@ helmDefaults:
 releases:
   - name: cloudflare-dns
     namespace: network
-    chart: oci://ghcr.io/home-operations/charts-mirror/external-dns
-    version: 1.24.0
+    # The chart requires a policy even when extracting only CRDs.
+    values: ['./templates/values.yaml.gotmpl']
 
   - name: envoy-gateway
     namespace: network
-    chart: oci://docker.io/envoyproxy/gateway-helm
-    version: 1.10.1
+
+  # The root alerts component creates ExternalSecrets before Flux installs ESO.
+  - name: external-secrets
+    namespace: external-secrets
 
   - name: grafana-operator
     namespace: observability
-    chart: oci://ghcr.io/grafana/helm-charts/grafana-operator
-    version: 5.26.0
+    labels:
+      app: grafana
 
   - name: kube-prometheus-stack
     namespace: observability
-    chart: oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
-    version: 96.9.4

@@ -32,6 +32,11 @@ spec:
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --concurrent=10
+            target:
+              kind: Deployment
+              name: (helm-controller|source-controller)
+          - # Retry dependencies promptly during bootstrap
+            patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --requeue-dependency=5s

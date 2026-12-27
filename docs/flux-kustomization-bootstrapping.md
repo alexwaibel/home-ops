@@ -1,7 +1,16 @@
 # Bootstrap Dependency Chain
 
 This documents the Flux Kustomization dependency chain.
-Apps will not reconcile until all their upstream dependencies report healthy.
+`task bootstrap:apps` creates only the namespaces needed for the initial
+charts and secrets. Helmfile reads chart URLs and tags from the apps'
+`OCIRepository` manifests and core chart values from their `HelmRelease`s.
+The CRD pass includes External Secrets because the root alerts component
+creates `ExternalSecret` resources before Flux can install the ESO controller.
+
+Bootstrap waits for the `flux` FluxInstance and `cluster-apps` Kustomization
+to become Ready, not for all workloads to start. Failed reconciliations retry
+after one minute. A `dependsOn` gate checks the upstream Kustomization's
+readiness; without `wait` or health checks this only confirms successful apply.
 
 ## Dependency tree
 
