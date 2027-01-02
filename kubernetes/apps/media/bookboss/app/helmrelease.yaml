@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/szinn/bookboss
-              tag: v0.8.43@sha256:124aecfdb55a38e821e8d6e4c548d3b361dd3eda9c61758beffc008fe4383373
+              tag: v0.8.46@sha256:4d40c32b1277a7657c8080850971d3d9ee7cf044c42fc3526943e3cb5c001023
             env:
               TZ: America/Los_Angeles
               BOOKBOSS__FRONTEND__LISTEN_IP: 0.0.0.0
